@@ -40,7 +40,15 @@ h2{margin:7px 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.55}
    <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div>
    <button class="btn gold" type="submit" id="loginBtn">Ingresar</button>
   </form>
-  <div id="loginMessage" class="message" role="status"></div>
+  <div id="loginMessage" class="message" role="status"></div><div id="recoveryView" class="hidden">
+  <h3>Crear nueva contraseña</h3>
+  <div class="field">
+    <label for="newPassword">Nueva contraseña</label>
+    <input id="newPassword" type="password" minlength="6" required>
+  </div>
+  <button class="btn gold" type="button" id="updatePasswordBtn">Guardar nueva contraseña</button>
+  <div id="recoveryMessage" class="message" role="status"></div>
+</div>
  </section>
 
  <section id="appView" class="hidden">
@@ -212,7 +220,37 @@ $('adminList').addEventListener('click', async e => {
     else { message('formMessage','Alumno archivado.','success'); await loadStudents(); }
   }
 });
-client.auth.onAuthStateChange((_event, session) => {
+$('updatePasswordBtn').addEventListener('click', async () => {
+  const password = $('newPassword').value;
+  if (password.length < 6) {
+    message('recoveryMessage','La contraseña debe tener al menos 6 caracteres.','error');
+    return;
+  }
+
+  const { error } = await client.auth.updateUser({ password });
+
+  if (error) {
+    message('recoveryMessage','Error: ' + error.message,'error');
+    return;
+  }
+
+  message('recoveryMessage','Contraseña actualizada correctamente.','success');
+  $('newPassword').value = '';
+});client.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    showLogin();
+    $('loginForm').classList.add('hidden');
+    $('recoveryView').classList.remove('hidden');
+    return;
+  }
+
+  if (session) {
+    showApp();
+    loadStudents();
+  } else {
+    showLogin();
+  }
+});
   if (session) {
     showApp();
     loadStudents();
