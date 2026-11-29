@@ -203,7 +203,7 @@ $('adminList').addEventListener('click', async e => {
   if (edit) {
     const s = students.find(x => String(x.id) === String(edit));
     if (!s) return;
-    studentId').value =
+   $('studentId').value = s.id;
     $('name').value = s.nombre || '';
     $('goal').value = s.objetivo || '';
     $('routine').value = s.rutina_url || '';
