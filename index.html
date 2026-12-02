@@ -251,13 +251,9 @@ $('updatePasswordBtn').addEventListener('click', async () => {
     showLogin();
   }
 });
-  if (session) {
-    showApp();
-    loadStudents();
-  } else {
-    showLogin();
-  }
-});
+ 
+ 
+
 (async function init() {
   const {data:{session}} = await client.auth.getSession();
   if (session) {
